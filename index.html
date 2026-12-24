@@ -3897,6 +3897,41 @@ function aiMsg(rol, matn) {
   return d;
 }
 
+/* Cloudflare'dagi AI server manzili (server/ papkasi). Bo'sh bo'lsa, AI faqat claude.ai ichida ishlaydi */
+const AI_SERVER = "";
+const AI_XATO = {
+  kunlik_chek: "Bugungi savollar soni tugadi. Ertaga yana urinib ko'ring.",
+  kishi_chek: "Siz bugungi savollar chegarasiga yetdingiz. Ertaga davom ettiramiz.",
+  band: "AI yordamchi hozir band. Bir ozdan keyin urinib ko'ring.",
+  rad: "Bu savolga javob bera olmayman. Boshqa falsafiy savol berib ko'ring.",
+  sorov: "Savol juda uzun. Uni qisqartirib yuboring.",
+  sozlama: "AI yordamchi hozircha sozlanmagan. Keyinroq urinib ko'ring."
+};
+
+async function serverdanJavob(xabarlar, onText) {
+  const xato = (kod) => Object.assign(new Error(kod), { aiKod: kod });
+  const r = await fetch(AI_SERVER, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ xabarlar }) });
+  if (!r.ok) throw xato((await r.json().catch(() => ({}))).xato || "aloqa");
+  const oquvchi = r.body.getReader(), dekoder = new TextDecoder();
+  let qoldiq = "", matn = "", tamom = false;
+  for (;;) {
+    const { done, value } = await oquvchi.read();
+    qoldiq += done ? dekoder.decode() : dekoder.decode(value, { stream: true });
+    const qatorlar = qoldiq.split("\n");
+    qoldiq = qatorlar.pop();
+    for (const q of qatorlar) {
+      if (!q) continue;
+      const o = JSON.parse(q);
+      if (o.xato) throw xato(o.xato);
+      if (o.t) { matn += o.t; onText({ text: matn }); }
+      if (o.tamom) tamom = true;
+    }
+    if (done) break;
+  }
+  if (!tamom || !matn.trim()) throw xato("aloqa");
+  return { text: matn };
+}
+
 async function aiJavob(savol) {
   if (aiBand) return;
   aiBand = true;
@@ -3908,7 +3943,7 @@ async function aiJavob(savol) {
     const sample = window.claude && typeof window.claude.use === "function"
       ? await window.claude.use("sample")
       : null;
-    if (!sample) {
+    if (!sample && !AI_SERVER) {
       javob.remove();
       aiMsg("sys", "AI yordamchi faqat claude.ai ichida ishlaydi. Hozir u ulanmagan.");
       return;
@@ -3919,11 +3954,10 @@ async function aiJavob(savol) {
       role: m.role,
       content: i === oxirgi.length - 1 ? AI_KO_RSATMA + "\n\nSavol: " + m.content : m.content
     }));
-    const natija = await sample(kirish, {
-      modelTier: "default",
-      cache: false,
-      onText: ({ text }) => { javob.textContent = belgisiz(text); }
-    });
+    const onText = ({ text }) => { javob.textContent = belgisiz(text); };
+    const natija = sample
+      ? await sample(kirish, { modelTier: "default", cache: false, onText })
+      : await serverdanJavob(oxirgi, onText);
     javob.textContent = belgisiz(natija.text || "");
     if (natija.text) {
       tinglashTugmasi(javob, natija.text);
@@ -3934,7 +3968,7 @@ async function aiJavob(savol) {
   } catch (err) {
     javob.remove();
     const kod = err && err.code;
-    aiMsg("sys", kod === "rate_limited"
+    aiMsg("sys", err && AI_XATO[err.aiKod] ? AI_XATO[err.aiKod] : kod === "rate_limited"
       ? "Juda ko'p so'rov yuborildi. Bir ozdan keyin urinib ko'ring."
       : kod === "not_granted"
         ? "AI yordamchidan foydalanishga ruxsat berilmagan."

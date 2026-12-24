@@ -1,0 +1,15 @@
+{
+  "name": "filosfera-ai",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // API kalit bu yerga YOZILMAYDI: u Cloudflare'da ANTHROPIC_API_KEY nomli Secret bo'lib saqlanadi
+  "vars": {
+    "MODEL": "claude-opus-5-6",
+    "RUXSAT_MANZIL": "https://tdshuuz-lang.github.io",
+    "KUNLIK_JAMI": "200",
+    "KUNLIK_KISHI": "20"
+  },
+  "durable_objects": { "bindings": [{ "name": "HISOB", "class_name": "Hisob" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hisob"] }]
+}
