@@ -849,6 +849,10 @@ body::before{opacity:.05}body:has(#shell.dark)::before{opacity:.05}
 .ai{width:auto;height:46px;padding:0 20px;border:1px solid #B8954F;border-radius:4px;background:#15233C}
 .ai-yuz{display:none}
 .ai span{position:static;transform:none;padding:0;background:none;color:#F5EFE1;font-size:17px;letter-spacing:.04em}
+/* Manbalar: Sharq va G'arb guruhlari */
+.chips>.sf-group{grid-column:1/-1;margin:18px 0 0}
+.item .yil{opacity:.8}
+@media (max-width:560px){[data-view="kitob"] .item{min-height:0}}
 /* AI tugmasi yuqori panelda: sahifadagi yozuvlarni yopmaydi */
 .topbar .ai-tugma{background:#D3B26B;border-color:#D3B26B;color:#15233C;font-family:var(--nafis);font-weight:700;font-size:16px;line-height:1;padding-top:4px}
 .topbar .ai-tugma:hover{background:#E3C684}
@@ -1224,7 +1228,42 @@ body::before{opacity:.05}body:has(#shell.dark)::before{opacity:.05}
 
 /* ===================== ASOSIY MA'LUMOT (standart holat) ===================== */
 
-const KITOBLAR = [];
+const KITOBLAR = [
+  {"bolim": "Sharq falsafasi", "title": "«Lunyu»", "muallif": "Konfutsiy", "yil": "mil. av. V–III asrlar", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Mengzi»", "muallif": "Mensiy", "yil": "mil. av. IV–III asrlar", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Daodejing»", "muallif": "Laozi", "yil": "mil. av. IV–III asrlar", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Chjuan-zi»", "muallif": "Chjuan-zi", "yil": "mil. av. IV–III asrlar", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Fozil shahar aholisi»", "muallif": "Abu Nasr al-Forobiy", "yil": "X asr", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Qadimgi xalqlardan qolgan yodgorliklar»", "muallif": "Abu Rayhon Beruniy", "yil": "taxm. 1000", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Hindiston»", "muallif": "Abu Rayhon Beruniy", "yil": "taxm. 1030", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Kitob ash-Shifo»", "muallif": "Abu Ali ibn Sino", "yil": "XI asr", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Najot kitobi»", "muallif": "Abu Ali ibn Sino", "yil": "XI asr", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Qutadg'u bilig»", "muallif": "Yusuf Xos Hojib", "yil": "1069–1070", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Tahofut al-falosifa»", "muallif": "Abu Homid al-G'azzoliy", "yil": "1095", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Din ilmlarini tiriltirish»", "muallif": "Abu Homid al-G'azzoliy", "yil": "XI–XII asrlar", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Tahofut at-tahofut»", "muallif": "Ibn Rushd (Averroes)", "yil": "taxm. 1180", "havola": ""},
+  {"bolim": "Sharq falsafasi", "title": "«Muqaddima»", "muallif": "Ibn Xaldun", "yil": "1377", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Apologiya»", "muallif": "Platon", "yil": "mil. av. IV asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Fedon»", "muallif": "Platon", "yil": "mil. av. IV asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Davlat»", "muallif": "Platon", "yil": "mil. av. IV asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Metafizika»", "muallif": "Aristotel", "yil": "mil. av. IV asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Nikomax etikasi»", "muallif": "Aristotel", "yil": "mil. av. IV asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Axloqiy maktublar»", "muallif": "Seneka", "yil": "I asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Qo'llanma»", "muallif": "Epiktet", "yil": "II asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Mulohazalar»", "muallif": "Mark Avreliy", "yil": "II asr", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Metod haqida mulohaza»", "muallif": "Rene Dekart", "yil": "1637", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Birinchi falsafa bo'yicha mulohazalar»", "muallif": "Rene Dekart", "yil": "1641", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Sof aql tanqidi»", "muallif": "Immanuil Kant", "yil": "1781", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Amaliy aql tanqidi»", "muallif": "Immanuil Kant", "yil": "1788", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Ruh fenomenologiyasi»", "muallif": "Georg Gegel", "yil": "1807", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Kapital», I jild", "muallif": "Karl Marks", "yil": "1867", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Axloq nasabnomasi»", "muallif": "Fridrix Nitsshe", "yil": "1887", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Demokratiya va ta'lim»", "muallif": "Jon Dyui", "yil": "1916", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Mantiqiy-falsafiy traktat»", "muallif": "Lyudvig Vitgenshteyn", "yil": "1921", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Ochiq jamiyat va uning dushmanlari»", "muallif": "Karl Popper", "yil": "1945", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Ekzistensializm — bu gumanizm»", "muallif": "Jan-Pol Sartr", "yil": "1946", "havola": ""},
+  {"bolim": "G'arb falsafasi", "title": "«Kommunikativ harakat nazariyasi»", "muallif": "Yurgen Xabermas", "yil": "1981", "havola": ""}
+];
 const VIDEOLAR = [];
 const MAQOLA_BOSHLANISH = 2020;
 const MAQOLA_SONI = 5;
@@ -2038,8 +2077,9 @@ const medalRasm = (o, p) => OLAM.medalyon(o) + (p.rasm ? shaxsRasm(p) + `<span c
 const nechta = (k) => k === 1 ? "n1" : k === 2 ? "n2" : (k === 4 || k === 7 || k === 8) ? "n4" : "n3";
 
 function renderList(el, list, type, emptyMsg) {
-  let html = list.map((x, i) => `<div class="item">${esc(x.title)}
+  let html = list.map((x, i) => `${x.bolim && x.bolim !== (list[i - 1] || {}).bolim ? `<h2 class="sf-group">${esc(x.bolim)}</h2>` : ""}<div class="item">${esc(x.title)}
       ${x.muallif ? `<small>${esc(x.muallif)}</small>` : ""}
+      ${x.yil ? `<small class="yil">${esc(x.yil)}</small>` : ""}
       ${x.havola ? `<small><a class="link" href="${esc(x.havola)}" target="_blank" rel="noopener">Ochish</a></small>` : ""}
       <div class="rowact edit-only"><button type="button" class="mini" data-act="edit-list" data-type="${type}" data-idx="${i}">Tahrirlash</button></div>
     </div>`).join("");
@@ -2508,7 +2548,7 @@ function openListForm(type, idx) {
     values: cur,
     onSave: (d) => {
       if (d.havola.trim() && !/^https?:\/\//.test(d.havola.trim())) return "Havola http:// yoki https:// bilan boshlanishi kerak";
-      const rec = { title: d.title.trim(), muallif: d.muallif.trim(), havola: d.havola.trim() };
+      const rec = { ...cur, title: d.title.trim(), muallif: d.muallif.trim(), havola: d.havola.trim() };
       if (isNew) list.push(rec); else list[idx] = rec;
       saveState(); renderAll();
     },
