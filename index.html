@@ -849,6 +849,13 @@ body::before{opacity:.05}body:has(#shell.dark)::before{opacity:.05}
 .ai{width:auto;height:46px;padding:0 20px;border:1px solid #B8954F;border-radius:4px;background:#15233C}
 .ai-yuz{display:none}
 .ai span{position:static;transform:none;padding:0;background:none;color:#F5EFE1;font-size:17px;letter-spacing:.04em}
+/* AI tugmasi yuqori panelda: sahifadagi yozuvlarni yopmaydi */
+.topbar .ai-tugma{background:#D3B26B;border-color:#D3B26B;color:#15233C;font-family:var(--nafis);font-weight:700;font-size:16px;line-height:1;padding-top:4px}
+.topbar .ai-tugma:hover{background:#E3C684}
+.topbar .sem{min-width:0;flex:0 1 auto}
+@media (max-width:420px){.topbar .sem{padding-inline:6px 2px}}
+@media (max-width:385px){.topbar .brand{font-size:15px}}
+@media (max-width:340px){.topbar .sem{font-size:13px;padding-inline:4px 0}}
 /* Aylanuvchi falak: joylashuvni aylanuvchiFalak() hisoblaydi */
 .tiles.charx{display:block;position:relative;margin:-40px 0 8px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;--d:76px;--tw:104px}
 .tiles.charx.tortish{cursor:grabbing}
@@ -892,6 +899,7 @@ body::before{opacity:.05}body:has(#shell.dark)::before{opacity:.05}
     <button class="icon-btn hide-sm" id="qidBtn" aria-label="Qidiruv">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     </button>
+    <button class="icon-btn ai-tugma" id="aiBtn" aria-label="AI yordamchi" aria-haspopup="dialog">AI</button>
     <button class="icon-btn" id="msgBtn" aria-label="Xabarlar">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/></svg>
       <span class="badge" id="msgBadge" hidden>0</span>
@@ -1093,7 +1101,6 @@ body::before{opacity:.05}body:has(#shell.dark)::before{opacity:.05}
 
   </main>
 
-  <button class="ai" id="aiBtn" aria-label="AI yordamchi"><svg class="ai-yuz" viewBox="82 34 116 122" aria-hidden="true"><use href="#dnBosh"/></svg><span>AI</span></button>
 
   <nav class="bottomnav" aria-label="Asosiy bo'limlar">
     <button class="nav-item" data-go="kitob">
