@@ -1,0 +1,11 @@
+# SAYTDAGI XABARLAR. Bu fayldagi xabarlarni saytni ochgan hamma ko'radi.
+#
+# Yangi xabar yozish: eng pastdagi chiziq ostiga shunday yozing:
+#
+#     = 2026-12-25 15:00 | Sarlavha
+#     Xabar matni. Bir necha qator bo'lishi mumkin.
+#
+# Xabar "=" belgisi bilan boshlanadi. Yangi xabar eskilaridan tepada tursin.
+# Xabarni o'chirish: uning qatorlarini o'chiring.
+# "#" bilan boshlangan qatorlar saytda ko'rinmaydi.
+# ---------------------------------------------------------------

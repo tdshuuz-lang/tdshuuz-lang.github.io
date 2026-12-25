@@ -177,12 +177,7 @@ body.edit .edit-only{display:flex !important}
 /* Xabarlar va umumiy qidiruv */
 .badge[hidden]{display:none}
 .msg-scroll{flex:1;min-height:0;overflow-y:auto;padding:0 2px 8px}
-.msg-compose{flex-direction:column;gap:8px;margin:0 0 12px}
-.msg-compose input,.msg-compose textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);padding:10px 12px;font-size:14px}
-.msg-compose textarea{resize:vertical;min-height:80px}
-.msg-compose .btn{align-self:flex-end}
 .msg-matn{white-space:pre-wrap;margin-top:6px}
-.msg-del{margin-top:8px}
 .qid-item{width:100%;margin:0 0 8px;cursor:pointer}
 .qid-item:hover{border-color:var(--blue)}
 .qid-sar{display:block;font-weight:600}
@@ -367,7 +362,7 @@ body:has(#shell.dark)::before{background:var(--oltin);opacity:.15}
 .add{border-color:var(--ch);color:var(--urg);font-size:15px;border-radius:8px}
 .link,.gl-sort,.sf-reset,.qid-bolim{color:var(--urg);font-weight:700}
 .gl-sort{font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
-.gl-q,.fld input,.fld textarea,.fld select,.ftext,.ai-form textarea,.msg-compose input,.msg-compose textarea{border-color:var(--k-ch);background:var(--k0);color:var(--k-ink);font-size:16px;border-radius:8px}
+.gl-q,.fld input,.fld textarea,.fld select,.ftext,.ai-form textarea{border-color:var(--k-ch);background:var(--k0);color:var(--k-ink);font-size:16px;border-radius:8px}
 ::placeholder{color:var(--k-xira);opacity:1}
 .gl-q:focus{outline:3px solid var(--oltin)}
 .item,.year,.gl-card,.check,.optbtn,.qcard,.gl-panel,.sheet{--text:var(--k-ink);--muted:var(--k-xira);--line:var(--k-ch);color:var(--k-ink)}
@@ -1373,12 +1368,6 @@ body::before{opacity:.05}body:has(#shell.dark)::before{opacity:.05}
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
       </div>
-      <form class="msg-compose edit-only" id="msgForm" novalidate>
-        <div class="label">Yangi xabar</div>
-        <input type="text" id="msgSarlavha" placeholder="Sarlavha" maxlength="120" autocomplete="off" aria-label="Sarlavha">
-        <textarea id="msgMatn" rows="3" placeholder="Xabar matni" aria-label="Xabar matni"></textarea>
-        <button type="submit" class="btn primary">Xabar yuborish</button>
-      </form>
       <div class="msg-scroll" id="msgList"></div>
     </div>
   </div>
@@ -3166,8 +3155,36 @@ function xabarOqilganSaqla(royxat) {
   try { localStorage.setItem(XABAR_OQILGAN_KALIT, JSON.stringify(royxat)); } catch (e) { /* xotira to'lgan */ }
 }
 
-function xabarlarRoyxati() {
-  return (state.xabarlar || []).slice().sort((a, b) => b.vaqt - a.vaqt);
+/* Xabarlar xabarlar.txt faylidan olinadi: uni faqat sayt egasi o'zgartira oladi, hamma o'qiydi */
+let XABARLAR = [];
+const xabarlarRoyxati = () => XABARLAR;
+
+/* "= 2026-12-25 15:00 | Sarlavha" qatoridan keyingi hamma qator shu xabarning matni */
+function xabarlarniAjrat(fayl) {
+  const r = [];
+  fayl.replace(/^\uFEFF/, "").split(/\r?\n/).forEach((q) => {
+    if (/^\s*#/.test(q)) return;
+    const bosh = q.match(/^\s*=+\s*(?:(\d{4}-\d{2}-\d{2}(?: \d{1,2}:\d{2})?)\s*\|\s*)?(.+)$/);
+    if (bosh) r.push({ sana: bosh[1] || "", sarlavha: bosh[2].trim(), matn: "" });
+    else if (r.length) r[r.length - 1].matn += q + "\n";
+  });
+  return r.map((x) => ({ ...x, id: x.sana + "|" + x.sarlavha, matn: x.matn.trim() }));
+}
+
+async function xabarlarniOl() {
+  try {
+    const j = await fetch("xabarlar.txt", { cache: "no-cache" });
+    if (!j.ok) return;
+    XABARLAR = xabarlarniAjrat(await j.text());
+  } catch (e) { return; /* internet yo'q: eski ro'yxat qoladi */ }
+  if ($("#msgModal").hidden) return xabarBelgisiYangila();
+  renderXabarlar();
+  xabarlarOqildi();
+}
+
+function xabarlarOqildi() {
+  xabarOqilganSaqla([...new Set([...xabarOqilgan(), ...XABARLAR.map((x) => x.id)])]);
+  xabarBelgisiYangila();
 }
 
 function xabarBelgisiYangila() {
@@ -3199,54 +3216,24 @@ function renderXabarlar() {
     el.className = "gl-card";
     const meta = document.createElement("div");
     meta.className = "gl-num";
-    meta.textContent = sanaVaqt(x.vaqt);
+    meta.textContent = x.sana;
     const tt = document.createElement("div");
     tt.className = "gl-tt";
     tt.textContent = x.sarlavha;
     const matn = document.createElement("div");
     matn.className = "gl-dd msg-matn";
     matn.textContent = x.matn;
-    const del = document.createElement("button");
-    del.type = "button";
-    del.className = "mini edit-only msg-del";
-    del.dataset.msgdel = x.id;
-    del.textContent = "O'chirish";
-    el.append(meta, tt, matn, del);
+    el.append(meta, tt, matn);
     box.appendChild(el);
   });
-}
-
-function xabarYuborish(e) {
-  e.preventDefault();
-  const sarlavha = $("#msgSarlavha").value.trim();
-  const matn = $("#msgMatn").value.trim();
-  if (!sarlavha || !matn) { toast("Sarlavha va matn kiritilishi kerak."); return; }
-  const vaqt = Date.now();
-  const id = vaqt.toString(36) + Math.random().toString(36).slice(2, 7);
-  state.xabarlar = [...(state.xabarlar || []), { id, sarlavha, matn, vaqt }];
-  if (!saveState()) return;
-  xabarOqilganSaqla([...new Set([...xabarOqilgan(), id])]);
-  $("#msgForm").reset();
-  renderXabarlar();
-  xabarBelgisiYangila();
-  toast("Xabar saqlandi. Foydalanuvchilarga yetkazish uchun «Yuklab olish (HTML)» faylini yuboring.");
-}
-
-function xabarOchirish(id) {
-  state.xabarlar = (state.xabarlar || []).filter((x) => x.id !== id);
-  state.ochirilganXabarlar = [...(state.ochirilganXabarlar || []), id];
-  saveState();
-  renderXabarlar();
-  xabarBelgisiYangila();
-  toast("Xabar o'chirildi");
 }
 
 function openMsg() {
   renderXabarlar();
   oldingiFokus = document.activeElement;
   $("#msgModal").hidden = false;
-  xabarOqilganSaqla([...new Set([...xabarOqilgan(), ...xabarlarRoyxati().map((x) => x.id)])]);
-  xabarBelgisiYangila();
+  xabarlarOqildi();
+  xabarlarniOl();
   $("#msgClose").focus();
 }
 
@@ -3352,11 +3339,6 @@ function closeQid() {
 $("#msgBtn").addEventListener("click", openMsg);
 $("#msgClose").addEventListener("click", closeMsg);
 $("#msgModal").addEventListener("click", (e) => { if (e.target.id === "msgModal") closeMsg(); });
-$("#msgForm").addEventListener("submit", xabarYuborish);
-$("#msgList").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-msgdel]");
-  if (b) xabarOchirish(b.dataset.msgdel);
-});
 $("#qidBtn").addEventListener("click", openQid);
 $("#qidClose").addEventListener("click", closeQid);
 $("#qidModal").addEventListener("click", (e) => { if (e.target.id === "qidModal") closeQid(); });
@@ -3370,7 +3352,7 @@ $("#qidList").addEventListener("click", (e) => {
   if (x.view) go(x.view);
   if (x.amal) x.amal();
 });
-xabarBelgisiYangila();
+xabarlarniOl();
 Object.keys(SAHNA.R).forEach((k) => SAHNA.chiz(k));
 $$('.tile').forEach((t) => { t.querySelector('.ic').innerHTML = SAHNA.nishon(t.dataset.go); });
 $('.falak-joy').innerHTML = SAHNA.falak();
