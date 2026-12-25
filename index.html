@@ -606,7 +606,8 @@ html[dir="rtl"] .sheet .pmeta{padding:2px 16px 2px 0}
 .sheet .pmeta dt{color:var(--pm);font-weight:500}.sheet .pmeta dd{margin-bottom:10px;font-weight:700}
 .sheet .pmeta .ptag{font-size:15px;color:var(--pk)}
 .sheet ul{font-size:16px;line-height:1.5}.sheet li{margin-bottom:6px}.sheet li::marker{color:var(--pn)}
-.sheet p.bat{font-size:16.5px;margin-top:12px;max-width:68ch}
+/* 1,15 interval: Alegreya Sans shriftining o'z balandligi 1,2 x 1,15 = 1,38 */
+.sheet p.bat{font-size:16.5px;line-height:1.38;margin:0;max-width:68ch;text-align:justify;text-indent:1cm}
 @media (min-width:760px){
   .p-olam.an-xitoy .po-nom .atama{position:absolute;inset-inline-end:60px;top:-250px;flex-direction:row;align-items:flex-start;gap:8px;margin:0;padding:16px 12px;background:var(--pg);border:2px solid var(--pt);border-radius:40px}
   .p-olam.an-xitoy .atama b{writing-mode:vertical-rl;font-size:44px;line-height:1}
@@ -2512,6 +2513,22 @@ function renderBugungi() {
   el.innerHTML = `<span class="medal">${medalRasm(o, b.p)}</span><span class="lavha"><small>${KARTALAR[b.p.ism] ? "Bugungi karta" : "Bugungi mutafakkir"}</small><strong>${esc(b.p.ism)}</strong></span>`;
 }
 
+/* Uzun so'zlarni bo'g'inlab ko'chirish belgisi: ikki cheti tekis matnda so'zlar orasi ochilib ketmaydi */
+function boginla(s) {
+  return s.replace(/[a-z'‘’ʻʼ]{7,}/gi, (soz) => {
+    const b = soz.match(/[og]['‘ʻ]|sh|ch|ng|[a-z]['‘’ʻʼ]?/gi);
+    if (!b || b.join("") !== soz) return soz;
+    const unli = b.map((x) => /^[aeiou]/i.test(x));
+    let q = b[0];
+    for (let i = 1; i < b.length; i++) {
+      const oldin = unli.slice(0, i).includes(true);
+      if (oldin && !unli[i] && unli[i + 1] && !/^ng$/i.test(b[i]) && q.replace(/\u00ad/g, "").length > 1 && b.slice(i).join("").length > 2) q += "\u00ad";
+      q += b[i];
+    }
+    return q;
+  });
+}
+
 function openShaxs(p, maktab, i) {
   const asarlar = p.asarlar || [];
   const batafsil = BATAFSIL[p.ism] || [];
@@ -2547,7 +2564,7 @@ function openShaxs(p, maktab, i) {
         </div>
         ${malumot ? `<dl class="pmeta">${malumot}</dl>` : ""}
       </div>
-      ${batafsil.length ? `<h4>Batafsil ma'lumot</h4>${batafsil.map((x) => `<p class="bat">${esc(x)}</p>`).join("")}` : ""}
+      ${batafsil.length ? `<h4>Batafsil ma'lumot</h4>${batafsil.map((x) => `<p class="bat" lang="uz" dir="ltr">${esc(boginla(x))}</p>`).join("")}` : ""}
     </div>`;
   oyna.scrollTop = 0;
   oldingiFokus = document.activeElement;
