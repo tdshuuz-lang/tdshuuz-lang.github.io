@@ -836,6 +836,22 @@ body::before{opacity:.05}body:has(#shell.dark)::before{opacity:.05}
 .shell [data-view="testlar"] .opt:nth-of-type(2),.shell [data-view="testlar"] .opt:nth-of-type(3){background:#D9E0EB;color:#15233C}
 .shell.dark [data-view="testlar"] .opt:nth-of-type(2),.shell.dark [data-view="testlar"] .opt:nth-of-type(3){background:#2B4467;color:#F5EFE1}
 .shell .gl-card::before{filter:url(#zarb)}
+/* Lug'at: faqat so'zlar, izoh bosilganda ochiladi */
+#glList{display:grid;gap:8px 12px;align-items:start}
+@media (min-width:760px){#glList{grid-template-columns:repeat(2,minmax(0,1fr))}#glList .gl-empty{grid-column:1/-1}}
+.gl-card.gl-soz,html[dir="rtl"] .gl-card.gl-soz{padding:0;margin:0}
+.gl-bosh{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 16px;padding-inline-start:38px;cursor:pointer;list-style:none}
+.gl-bosh::-webkit-details-marker{display:none}
+.gl-bosh::after{content:"";flex:none;width:9px;height:9px;margin-inline-start:auto;border:solid var(--k-xira);border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.gl-soz[open] .gl-bosh::after{transform:translateY(2px) rotate(225deg)}
+.gl-bosh:focus-visible{outline:3px solid var(--oltin);outline-offset:-3px}
+.gl-bosh:hover .gl-tt{text-decoration:underline;text-decoration-color:var(--oltin);text-decoration-thickness:2px;text-underline-offset:5px}
+.gl-sozlar{display:flex;flex-wrap:wrap;gap:2px 18px;min-width:0}
+.gl-juft{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
+.gl-soz .gl-lg{padding:0;color:var(--k-xira)}
+.gl-soz .gl-tt{overflow-wrap:anywhere}
+.gl-ichi{padding:0 16px 14px;padding-inline-start:38px}
+.gl-ichi .gl-dd{margin:0 0 6px}
 /* Portret katta doirada, g'oya timsoli kichik doirada */
 .bor .medal>.medalyon .tm{display:none}
 .medal .portrait,.sheet .medal .portrait{inset:11.2%;width:77.6%;height:77.6%;border:0;box-shadow:none;margin:0}
@@ -3393,46 +3409,41 @@ ohangQoy();
   const glCount = document.getElementById("glCount");
   const glSortBtn = document.getElementById("glSort");
 
+  /* Ro'yxatda faqat so'z turadi; ta'rif va izoh so'z bosilganda ochiladi */
+  const glOchiq = new Set();
+  function glEl(teg, sinf, matn) {
+    const e = document.createElement(teg);
+    e.className = sinf;
+    if (matn) e.textContent = matn;
+    return e;
+  }
   function glCard(t) {
-    const el = document.createElement("article");
-    el.className = "gl-card";
-    const num = document.createElement("div");
-    num.className = "gl-num";
-    num.textContent = "#" + t.n;
-    el.appendChild(num);
-    GL_LANGS.forEach((l) => {
-      if (!glVisible.has(l.code)) return;
-      const pair = t[l.code];
-      const row = document.createElement("div");
-      row.className = "gl-row";
-      const tag = document.createElement("div");
-      tag.className = "gl-lg";
-      tag.textContent = l.code;
-      const body = document.createElement("div");
-      body.lang = l.code;
-      if (l.dir === "rtl") body.dir = "rtl";
-      const tt = document.createElement("div");
-      tt.className = "gl-tt";
-      tt.textContent = pair[0];
-      body.appendChild(tt);
-      if (pair[1]) {
-        const dd = document.createElement("div");
-        dd.className = "gl-dd";
-        dd.textContent = pair[1];
-        body.appendChild(dd);
+    const el = glEl("details", "gl-card gl-soz");
+    const bosh = glEl("summary", "gl-bosh"), sozlar = glEl("span", "gl-sozlar"), ichi = glEl("div", "gl-ichi");
+    const tillar = GL_LANGS.filter((l) => glVisible.has(l.code)), kop = tillar.length > 1;
+    tillar.forEach((l) => {
+      const [soz, tarif] = t[l.code];
+      const tt = glEl("span", "gl-tt", soz);
+      tt.lang = l.code; tt.dir = l.dir;
+      const juft = glEl("span", "gl-juft");
+      if (kop) juft.appendChild(glEl("small", "gl-lg", l.code));
+      juft.appendChild(tt);
+      sozlar.appendChild(juft);
+      if (tarif) {
+        const dd = glEl("p", "gl-dd", tarif);
+        dd.lang = l.code; dd.dir = l.dir;
+        ichi.appendChild(dd);
       }
-      row.append(tag, body);
-      el.appendChild(row);
     });
     if (t.izoh) {
-      const iz = document.createElement("div");
-      iz.className = "gl-izoh";
-      const lab = document.createElement("span");
-      lab.className = "gl-izoh-lab";
-      lab.textContent = "Izoh";
-      iz.append(lab, document.createTextNode(t.izoh));
-      el.appendChild(iz);
+      const iz = glEl("div", "gl-izoh");
+      iz.append(glEl("span", "gl-izoh-lab", "Izoh"), document.createTextNode(t.izoh));
+      ichi.appendChild(iz);
     }
+    bosh.appendChild(sozlar);
+    el.append(bosh, ichi);
+    el.open = glOchiq.has(t.n);
+    el.addEventListener("toggle", () => { if (el.open) glOchiq.add(t.n); else glOchiq.delete(t.n); });
     return el;
   }
 
