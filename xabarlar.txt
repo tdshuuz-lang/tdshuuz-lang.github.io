@@ -9,3 +9,6 @@
 # Xabarni o'chirish: uning qatorlarini o'chiring.
 # "#" bilan boshlangan qatorlar saytda ko'rinmaydi.
 # ---------------------------------------------------------------
+
+= 2026-12-25 15:59 | Filosfera ochildi!
+Saytimizga xush kelibsiz. Har kuni yangi faylasuf kartasini o'qing.
